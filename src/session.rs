@@ -284,3 +284,28 @@ fn request_target(url: &str) -> String {
         target.to_string()
     }
 }
+
+impl Session {
+    /// Удаляет заголовок по имени.
+    pub fn remove_header(&mut self, name: &str) -> &mut Self {
+        self.headers
+            .retain(|(existing, _)| !existing.eq_ignore_ascii_case(name));
+        self
+    }
+
+    /// Сбрасывает payload.
+    pub fn clear_payload(&mut self) -> &mut Self {
+        self.payload = None;
+        self
+    }
+
+    /// Есть ли активный payload.
+    pub fn has_payload(&self) -> bool {
+        self.payload.is_some()
+    }
+
+    /// Заголовки сессии.
+    pub fn headers(&self) -> &[(String, String)] {
+        &self.headers
+    }
+}

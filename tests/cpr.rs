@@ -74,3 +74,17 @@ fn live_echo_round_trip_with_form_payload() {
     assert!(request.contains("Content-Type: application/x-www-form-urlencoded"));
     assert!(request.contains("echo=true"));
 }
+
+#[test]
+fn session_headers_and_payload_management() {
+    let mut session = Session::new();
+    session.set_header("X-Token", "abc");
+    session.set_header("X-Token", "def");
+    assert_eq!(session.headers().len(), 1, "replace-on-set keeps one");
+    assert_eq!(session.headers()[0].1, "def");
+    session.remove_header("x-token");
+    assert!(session.headers().is_empty());
+    session.set_payload(Payload::text("body"));
+    session.clear_payload();
+    assert!(!session.has_payload());
+}
