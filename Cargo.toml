@@ -1,6 +1,6 @@
 [package]
 name = "cpr-guru"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "cpr (C++ Requests) style HTTP client for Rust - a Session with Url/Header/Parameter/Payload builders, Get/Post/Put/Patch/Delete verbs, Basic auth, timeout and redirect following, served by a zero-dependency HTTP/1.1 transport over std::net."
 license = "MIT OR Apache-2.0"

@@ -153,7 +153,19 @@ impl Session {
         let mut hops = 0usize;
         loop {
             let (request, _) = self.build_request(method, &current_url);
-            let (status, headers, body) = exchange(&current_url, &request, self.timeout_ms);
+            let outcome = exchange(&current_url, &request, self.timeout_ms);
+            let Ok((status, headers, body)) = outcome else {
+                let elapsed = started.elapsed().as_millis() as u64;
+                let message = outcome.unwrap_err().to_string();
+                return Response {
+                    status_code: crate::response::StatusCode(0),
+                    headers: Vec::new(),
+                    body: Vec::new(),
+                    url: current_url,
+                    elapsed_ms: elapsed,
+                    error: Some(message),
+                };
+            };
             let code = crate::response::StatusCode(status);
             if self.follow_redirects
                 && hops < self.max_redirects
@@ -173,6 +185,7 @@ impl Session {
                 body,
                 url: current_url,
                 elapsed_ms: started.elapsed().as_millis() as u64,
+                error: None,
             };
         }
     }
@@ -217,21 +230,19 @@ fn resolve_relative(base: &str, location: &str) -> String {
     }
 }
 
-fn exchange(
-    url: &str,
-    request: &[u8],
-    timeout_ms: Option<u64>,
-) -> (u16, Vec<(String, String)>, Vec<u8>) {
+type ExchangeOutcome = std::io::Result<(u16, Vec<(String, String)>, Vec<u8>)>;
+
+fn exchange(url: &str, request: &[u8], timeout_ms: Option<u64>) -> ExchangeOutcome {
     let address = host_of(url);
-    let mut stream = TcpStream::connect((address.as_str(), port_of(url))).expect("tcp connect");
+    let mut stream = TcpStream::connect((address.as_str(), port_of(url)))?;
     stream
         .set_read_timeout(Some(std::time::Duration::from_millis(
             timeout_ms.unwrap_or(5000),
         )))
         .ok();
-    stream.write_all(request).expect("write request");
+    stream.write_all(request)?;
     let mut raw = Vec::new();
-    stream.read_to_end(&mut raw).expect("read response");
+    stream.read_to_end(&mut raw)?;
 
     let header_end = raw
         .windows(4)
@@ -253,7 +264,7 @@ fn exchange(
             headers.push((name.trim().to_string(), value.trim().to_string()));
         }
     }
-    (status, headers, body)
+    Ok((status, headers, body))
 }
 
 fn port_of(url: &str) -> u16 {

@@ -12,6 +12,8 @@ pub struct Response {
     pub url: String,
     /// The elapsed milliseconds.
     pub elapsed_ms: u64,
+    /// Transport failure reason; `None` for a completed HTTP exchange.
+    pub error: Option<String>,
 }
 
 impl Response {

@@ -14,9 +14,14 @@ pub enum Payload {
 }
 
 impl Payload {
-    /// Form payload from pairs.
-    pub fn form(pairs: Vec<(String, String)>) -> Self {
-        Payload::Form(pairs)
+    /// Form payload from pairs of anything string-like.
+    pub fn form(pairs: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>) -> Self {
+        Payload::Form(
+            pairs
+                .into_iter()
+                .map(|(key, value)| (key.into(), value.into()))
+                .collect(),
+        )
     }
 
     /// Raw text payload with `text/plain`.

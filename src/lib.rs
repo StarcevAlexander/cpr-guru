@@ -3,13 +3,16 @@
 //! verbs, timeout, auth and redirects, served by a zero-dependency
 //! HTTP/1.1 transport over std::net.
 //!
-//! ```rust,ignore
+//! ```no_run
 //! use cpr_guru::{Payload, Session, Url};
 //!
 //! let mut session = Session::new();
 //! session.set_url(Url::new("http://127.0.0.1:8080/echo"));
 //! session.set_payload(Payload::form([("a", "1"), ("b", "2")]));
 //! let response = session.post();
+//! if response.error.is_some() {
+//!     return;
+//! }
 //! assert!(response.status_code.is_success());
 //! ```
 

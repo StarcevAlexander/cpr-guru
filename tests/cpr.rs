@@ -88,3 +88,19 @@ fn session_headers_and_payload_management() {
     session.clear_payload();
     assert!(!session.has_payload());
 }
+
+#[test]
+fn connection_refused_returns_error_response_without_panicking() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    drop(listener);
+
+    let mut session = Session::new();
+    session.set_url(Url::new(&format!("http://127.0.0.1:{port}/gone")));
+    session.set_timeout(500);
+    let response = session.post();
+
+    assert_eq!(response.status_code.0, 0);
+    assert!(response.error.is_some());
+    assert!(!response.status_code.is_success());
+}
